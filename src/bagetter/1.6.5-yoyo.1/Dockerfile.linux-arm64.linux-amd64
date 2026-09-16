@@ -1,0 +1,31 @@
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:9.0-alpine AS build
+ARG TARGETARCH
+WORKDIR /src
+RUN apk add --no-cache git \
+    && git clone --filter=blob:none --no-checkout https://github.com/bagetter/BaGetter.git . \
+    && git checkout df8bf4116d4d264ff7fa1fe1809992ca2a208f60 \
+    && test "$(git rev-parse HEAD)" = "df8bf4116d4d264ff7fa1fe1809992ca2a208f60"
+COPY concurrent-mirror-file-storage.patch /tmp/concurrent-mirror-file-storage.patch
+RUN git apply --check /tmp/concurrent-mirror-file-storage.patch \
+    && git apply /tmp/concurrent-mirror-file-storage.patch \
+    && dotnet restore src/BaGetter/BaGetter.csproj --arch $TARGETARCH \
+    && dotnet publish src/BaGetter/BaGetter.csproj \
+        --configuration Release \
+        --output /app \
+        --no-restore \
+        -p:Version=1.6.5 \
+        -p:DebugType=none \
+        -p:DebugSymbols=false \
+        -p:GenerateDocumentationFile=false \
+        -p:UseAppHost=false \
+        -a $TARGETARCH
+
+FROM bagetter/bagetter:1.6.5@sha256:ed12b9450c7fe97df7d18b0ade1e7737abbfc865807e0ff7d5f3535860266241
+COPY --from=build /app /app
+
+LABEL org.opencontainers.image.title="YoyoSoft BaGetter"
+LABEL org.opencontainers.image.description="Traceable BaGetter 1.6.5 runtime for the internal NuGet feed"
+LABEL org.opencontainers.image.source="https://github.com/ltm0203/dockerfiles"
+LABEL org.opencontainers.image.version="1.6.5-yoyo.1"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.revision="df8bf4116d4d264ff7fa1fe1809992ca2a208f60+yoyo-concurrent-mirror-1"

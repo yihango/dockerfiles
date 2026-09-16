@@ -1,0 +1,97 @@
+diff --git a/src/BaGetter.Core/Storage/FileStorageService.cs b/src/BaGetter.Core/Storage/FileStorageService.cs
+index 94dd876..204e3ef 100644
+--- a/src/BaGetter.Core/Storage/FileStorageService.cs
++++ b/src/BaGetter.Core/Storage/FileStorageService.cs
+@@ -11,6 +11,8 @@ public class FileStorageService : IStorageService
+ {
+     // See: https://github.com/dotnet/corefx/blob/master/src/Common/src/CoreLib/System/IO/Stream.cs#L35
+     private const int DefaultCopyBufferSize = 81920;
++    private const int ExistingFileReadAttempts = 100;
++    private static readonly TimeSpan ExistingFileReadDelay = TimeSpan.FromMilliseconds(50);
+ 
+     private readonly string _storePath;
+ 
+@@ -55,13 +57,31 @@ public class FileStorageService : IStorageService
+         }
+         catch (IOException) when (File.Exists(path))
+         {
+-            using var targetStream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
++            using var targetStream = await OpenExistingForReadAsync(path, cancellationToken);
+             content.Position = 0;
+             return content.Matches(targetStream)
+                 ? StoragePutResult.AlreadyExists
+                 : StoragePutResult.Conflict;
+         }
+     }
+ 
++    private static async Task<Stream> OpenExistingForReadAsync(
++        string path,
++        CancellationToken cancellationToken)
++    {
++        for (var attempt = 1; ; attempt++)
++        {
++            cancellationToken.ThrowIfCancellationRequested();
++            try
++            {
++                return File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
++            }
++            catch (IOException) when (File.Exists(path) && attempt < ExistingFileReadAttempts)
++            {
++                await Task.Delay(ExistingFileReadDelay, cancellationToken);
++            }
++        }
++    }
++
+     public Task DeleteAsync(string path, CancellationToken cancellationToken = default)
+     {
+diff --git a/src/BaGetter.Core/PackageService.cs b/src/BaGetter.Core/PackageService.cs
+index 365b4dd..09ce577 100644
+--- a/src/BaGetter.Core/PackageService.cs
++++ b/src/BaGetter.Core/PackageService.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Collections.Concurrent;
+ using System.Collections.Generic;
+ using System.Linq;
+ using System.Threading;
+@@ -8,6 +9,8 @@ namespace BaGetter.Core;
+ 
+ public class PackageService : IPackageService
+ {
++    private static readonly ConcurrentDictionary<string, SemaphoreSlim> MirrorLocks = new();
++
+     private readonly IPackageDatabase _db;
+     private readonly IUpstreamClient _upstream;
+     private readonly IPackageIndexingService _indexer;
+@@ -95,12 +98,27 @@ public class PackageService : IPackageService
+     /// <returns>True if the package exists locally or was indexed from an upstream source.</returns>
+     private async Task<bool> MirrorAsync(string id, NuGetVersion version, CancellationToken cancellationToken)
+     {
+-        if (await _db.ExistsAsync(id, version, cancellationToken))
++        var mirrorKey = $"{id.ToLowerInvariant()}:{version.ToNormalizedString()}";
++        var mirrorLock = MirrorLocks.GetOrAdd(mirrorKey, _ => new SemaphoreSlim(1, 1));
++        await mirrorLock.WaitAsync(cancellationToken);
++        try
+         {
+-            return true;
+-        }
++            if (await _db.ExistsAsync(id, version, cancellationToken))
++            {
++                return true;
++            }
+ 
+-        _logger.LogInformation(
++            return await MirrorFromUpstreamAsync(id, version, cancellationToken);
++        }
++        finally
++        {
++            mirrorLock.Release();
++        }
++    }
++
++    private async Task<bool> MirrorFromUpstreamAsync(string id, NuGetVersion version, CancellationToken cancellationToken)
++    {
++        _logger.LogInformation(
+             "Package {PackageId} {PackageVersion} does not exist locally. Checking upstream feed...",
+             id,
+             version);

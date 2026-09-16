@@ -4,6 +4,7 @@ $onlyPrint = $False
 
 # 编译镜像 linux/amd64
 $buildImageList = @(
+    "bagetter:1.6.5-yoyo.1",
     # ## 
     # "aspnet:6-centos-7.9.2009-gdi-fontconfig",
     # "aspnet:6-focal-gdi-fontconfig",
@@ -35,7 +36,7 @@ $buildImageList = @(
     # "node:20.10.0",
     # "node:22.3.0",
     # "node:22.12.0",
-    "node:24.20.0",
+    # "node:24.20.0",
     # "powershell:lts-debian-10-focal",
     # "powershell:lts-debian-10-focal-node-14",
     # "powershell:lts-debian-10-focal-node-16",
