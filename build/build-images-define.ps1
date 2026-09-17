@@ -4,7 +4,8 @@ $onlyPrint = $False
 
 # 编译镜像 linux/amd64
 $buildImageList = @(
-    "bagetter:1.6.5-yoyo.1",
+    "aspnet:10.0-noble-1",
+    # "bagetter:1.6.5-yoyo.1",
     # ## 
     # "aspnet:6-centos-7.9.2009-gdi-fontconfig",
     # "aspnet:6-focal-gdi-fontconfig",

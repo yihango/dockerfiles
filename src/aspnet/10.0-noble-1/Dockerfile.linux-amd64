@@ -1,0 +1,10 @@
+FROM registry.cn-chengdu.aliyuncs.com/yoyosoft/aspnet:10.0-noble
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       fontconfig \
+       fonts-noto-cjk \
+       libgdiplus \
+       libgssapi-krb5-2 \
+       tzdata \
+    && rm -rf /var/lib/apt/lists/*
