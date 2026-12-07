@@ -175,6 +175,7 @@ $buildImageList = @(
     # "plantuml-server:v1.2026.2",
     # "victoria-metrics:v1.131.0",
     # "cloudflared:2026.6.1",
+    "vocechat-server:v0.5.41",
     ""
 )
 
@@ -219,7 +220,6 @@ $syncSample = @(
     # "steamcmd/steamcmd:ubuntu-22",
     # "privoce/vocechat-server:v0.5.8",
     # "privoce/vocechat-server:v0.5.16",
-    "privoce/vocechat-server:v0.5.41",
     ""
 )
 
