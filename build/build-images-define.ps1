@@ -35,7 +35,7 @@ $buildImageList = @(
     # "node:20.10.0",
     # "node:22.3.0",
     # "node:22.12.0",
-    "node:24-alpine",
+    # "node:24-alpine",
     # "powershell:lts-debian-10-focal",
     # "powershell:lts-debian-10-focal-node-14",
     # "powershell:lts-debian-10-focal-node-16",
@@ -219,6 +219,7 @@ $syncSample = @(
     # "steamcmd/steamcmd:ubuntu-22",
     # "privoce/vocechat-server:v0.5.8",
     # "privoce/vocechat-server:v0.5.16",
+    "privoce/vocechat-server:v0.5.41",
     ""
 )
 
