@@ -1,0 +1,1 @@
+FROM --platform=$TARGETPLATFORM ghcr.io/metacubex/metacubexd:v1.278.1 AS base

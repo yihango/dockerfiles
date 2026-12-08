@@ -176,7 +176,8 @@ $buildImageList = @(
     # "victoria-metrics:v1.131.0",
     # "cloudflared:2026.6.1",
     # "vocechat-server:v0.5.41",
-    "mihomo:v1.19.34",
+    # "mihomo:v1.19.34",
+    "metacubexd:v1.278.1",
     ""
 )
 
