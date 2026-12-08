@@ -175,7 +175,8 @@ $buildImageList = @(
     # "plantuml-server:v1.2026.2",
     # "victoria-metrics:v1.131.0",
     # "cloudflared:2026.6.1",
-    "vocechat-server:v0.5.41",
+    # "vocechat-server:v0.5.41",
+    "mihomo:v1.19.34",
     ""
 )
 
